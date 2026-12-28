@@ -1,0 +1,115 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_batch_fetch_size: 300
+        query.in_clause_parameter_padding: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    open-in-view: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 5000
+  data:
+    redis:
+      timeout: 3000
+      connect-timeout: 3000
+      database: 1
+      repositories:
+        enabled: false
+
+
+---
+spring.config:
+  activate:
+    on-profile:
+      - local
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        use_sql_comments: true
+  datasource:
+    master:
+      jdbc-url: jdbc:mysql://localhost:23306/community_local
+      username: root
+      password: community
+      hikari:
+        maximum-pool-size: 10
+    slave:
+      jdbc-url: jdbc:mysql://localhost:23306/community_local
+      username: root
+      password: community
+      hikari:
+        maximum-pool-size: 10
+  data:
+    redis:
+      host: localhost
+      port: 26379
+
+---
+spring.config:
+  activate:
+    on-profile:
+      - test
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        use_sql_comments: true
+  datasource:
+    master:
+      jdbc-url: jdbc:mysql://localhost:33306/community_test
+      username: root
+      password: community
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: 10
+    slave:
+      jdbc-url: jdbc:mysql://localhost:33306/community_test
+      username: root
+      password: community
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: 10
+  data:
+    redis:
+      host: localhost
+      port: 36379
+
+---
+spring.config:
+  activate:
+    on-profile:
+      - dev
+      - prod
+spring:
+  datasource:
+    master:
+      jdbc-url: ${secret.jdbc.uri}
+      username: ${secret.jdbc.username}
+      password: ${secret.jdbc.password}
+      hikari:
+        maximum-pool-size: ${jdbc.connection-pool-size:10}
+    slave:
+      jdbc-url: ${secret.jdbc.uri}
+      username: ${secret.jdbc.username}
+      password: ${secret.jdbc.password}
+      hikari:
+        maximum-pool-size: ${jdbc.connection-pool-size:10}
+  data:
+    redis:
+      host: ${secret.redis.host}
+      port: ${secret.redis.port}

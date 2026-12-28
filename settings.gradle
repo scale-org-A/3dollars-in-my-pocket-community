@@ -1,0 +1,5 @@
+rootProject.name = 'threedollar-community'
+
+include 'threedollar-core:threedollar-domain'
+include 'threedollar-application'
+include 'threedollar-core:threedollar-common'
